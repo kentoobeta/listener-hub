@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>聞き役まとめ</title>
+<title>聞き役まとめ v2</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
   header{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#1c1c22;flex-wrap:wrap}
@@ -19,15 +19,15 @@
 </head>
 <body>
 <header>
-  <h1>聞き役まとめ</h1>
+  <h1>聞き役まとめ v2</h1>
   <button id="startAll" type="button">全部開始</button>
-  <p>このページを別ウィンドウにして、配信中も一部が見える状態にしておく。最小化しない。</p>
+  <p>このページを別ウィンドウにして、配信中も一部が見える状態にしておく。最小化しない。音声認識は字幕側が担当し、テロップへ中継する。</p>
   <p id="note"></p>
 </header>
 <main>
-  <section><h2>ライブ字幕</h2><iframe title="ライブ字幕" allow="microphone" src="https://kentoobeta.github.io/live-caption/"></iframe></section>
+  <section><h2>ライブ字幕</h2><iframe title="ライブ字幕" allow="microphone" src="https://kentoobeta.github.io/live-caption/?hub=1"></iframe></section>
   <section><h2>ぴこぴこPNGTuber</h2><iframe title="ぴこぴこPNGTuber" allow="microphone" src="https://kentoobeta.github.io/pngtuber/"></iframe></section>
-  <section><h2>情報テロップ</h2><iframe title="情報テロップ" allow="microphone" src="https://kentoobeta.github.io/info-ticker/"></iframe></section>
+  <section><h2>情報テロップ</h2><iframe title="情報テロップ" allow="microphone" src="https://kentoobeta.github.io/info-ticker/?hub=1"></iframe></section>
 </main>
 <script>
 const targets = [
@@ -35,6 +35,17 @@ const targets = [
   {frame:1, selector:"#startBtn", startText:"マイクを始める"},
   {frame:2, selector:"#startBtn", startText:"聞き取りを始める"}
 ];
+/* 音声認識はライブ字幕側だけが担当し、結果を情報テロップへ中継する（競合回避） */
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin) return;
+  const d = e.data;
+  if (!d || d.type !== "kentoo-speech") return;
+  const frames = document.querySelectorAll("iframe");
+  // 字幕(frame0)からの結果だけをテロップ(frame2)へ
+  if (e.source === frames[0].contentWindow) {
+    frames[2].contentWindow.postMessage(d, location.origin);
+  }
+});
 document.getElementById("startAll").addEventListener("click", () => {
   const frames = document.querySelectorAll("iframe");
   let clicked = 0, blocked = 0;
