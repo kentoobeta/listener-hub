@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>聞き役まとめ</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
+  header{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#1c1c22;flex-wrap:wrap}
+  h1{font-size:18px;margin:0} p{margin:0;color:#bbb;font-size:13px}
+  button{font-size:15px;font-weight:700;padding:9px 16px;border:0;border-radius:999px;background:#00c2d8;color:#062a30;cursor:pointer}
+  main{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;height:calc(100vh - 58px)}
+  section{display:flex;flex-direction:column;min-width:0;background:#fff;border-radius:10px;overflow:hidden}
+  h2{font-size:14px;margin:0;padding:7px 10px;background:#26262f;color:#fff}
+  iframe{border:0;width:100%;flex:1;min-height:0}
+  #note{color:#ffd76a}
+  @media(max-width:900px){main{grid-template-columns:1fr;height:auto}iframe{height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>聞き役まとめ</h1>
+  <button id="startAll" type="button">全部開始</button>
+  <p>このページを別ウィンドウにして、配信中も一部が見える状態にしておく。最小化しない。</p>
+  <p id="note"></p>
+</header>
+<main>
+  <section><h2>ライブ字幕</h2><iframe title="ライブ字幕" allow="microphone" src="https://kentoobeta.github.io/live-caption/"></iframe></section>
+  <section><h2>ぴこぴこPNGTuber</h2><iframe title="ぴこぴこPNGTuber" allow="microphone" src="https://kentoobeta.github.io/pngtuber/"></iframe></section>
+  <section><h2>情報テロップ</h2><iframe title="情報テロップ" allow="microphone" src="https://kentoobeta.github.io/info-ticker/"></iframe></section>
+</main>
+<script>
+const targets = [
+  {frame:0, selector:"#toggle", startText:"聞き取りを始める"},
+  {frame:1, selector:"#startBtn", startText:"マイクを始める"},
+  {frame:2, selector:"#startBtn", startText:"聞き取りを始める"}
+];
+document.getElementById("startAll").addEventListener("click", () => {
+  const frames = document.querySelectorAll("iframe");
+  let clicked = 0, blocked = 0;
+  for (const t of targets) {
+    try {
+      const btn = frames[t.frame].contentDocument.querySelector(t.selector);
+      if (btn && btn.textContent.trim() === t.startText) { btn.click(); clicked++; }
+    } catch (e) { blocked++; }
+  }
+  document.getElementById("note").textContent = blocked
+    ? "公開版では全部開始が使えるはず。今は各枠の開始ボタンを押してね。"
+    : clicked ? clicked + "個開始したよ。" : "すでに開始してるみたい。";
+});
+</script>
+</body>
+</html>
