@@ -10,7 +10,7 @@ if(!j||!j.version||j.version===APP_VERSION)return;
 var u=new URL(location.href);if(u.searchParams.get("v")===j.version)return;
 u.searchParams.set("v",j.version);location.replace(u.toString());}).catch(function(){});})();
 </script>
-<title>聞き役まとめ v3</title>
+<title>聞き役まとめ v4</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
   header{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#1c1c22;flex-wrap:wrap}
@@ -26,7 +26,7 @@ u.searchParams.set("v",j.version);location.replace(u.toString());}).catch(functi
 </head>
 <body>
 <header>
-  <h1>聞き役まとめ v3</h1>
+  <h1>聞き役まとめ v4</h1>
   <button id="startAll" type="button">全部開始</button>
   <button id="stopAll" type="button" style="background:#f87171;color:#3a0a0a">全部止める</button>
   <p>このページを別ウィンドウにして、配信中も一部が見える状態にしておく。最小化しない。音声認識は字幕側が担当し、テロップへ中継する。</p>
@@ -47,7 +47,7 @@ const targets = [
 window.addEventListener("message", e => {
   if (e.origin !== location.origin) return;
   const d = e.data;
-  if (!d || d.type !== "kentoo-speech") return;
+  if (!d || !String(d.type||"").startsWith("kentoo-speech")) return;
   const frames = document.querySelectorAll("iframe");
   // 字幕(frame0)からの結果だけをテロップ(frame2)へ
   if (e.source === frames[0].contentWindow) {
