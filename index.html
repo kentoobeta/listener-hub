@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>聞き役まとめ v2</title>
+<script>
+(function(){var APP_VERSION="v3";
+fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.version||j.version===APP_VERSION)return;
+var u=new URL(location.href);if(u.searchParams.get("v")===j.version)return;
+u.searchParams.set("v",j.version);location.replace(u.toString());}).catch(function(){});})();
+</script>
+<title>聞き役まとめ v3</title>
 <style>
   *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#eee}
   header{display:flex;gap:12px;align-items:center;padding:10px 14px;background:#1c1c22;flex-wrap:wrap}
@@ -19,8 +26,9 @@
 </head>
 <body>
 <header>
-  <h1>聞き役まとめ v2</h1>
+  <h1>聞き役まとめ v3</h1>
   <button id="startAll" type="button">全部開始</button>
+  <button id="stopAll" type="button" style="background:#f87171;color:#3a0a0a">全部止める</button>
   <p>このページを別ウィンドウにして、配信中も一部が見える状態にしておく。最小化しない。音声認識は字幕側が担当し、テロップへ中継する。</p>
   <p id="note"></p>
 </header>
@@ -31,9 +39,9 @@
 </main>
 <script>
 const targets = [
-  {frame:0, selector:"#toggle", startText:"聞き取りを始める"},
-  {frame:1, selector:"#startBtn", startText:"マイクを始める"},
-  {frame:2, selector:"#startBtn", startText:"聞き取りを始める"}
+  {frame:0, selector:"#toggle", startText:"聞き取りを始める", stopText:"止める"},
+  {frame:1, selector:"#startBtn", startText:"マイクを始める", stopText:"マイクを止める"},
+  {frame:2, selector:"#startBtn", startText:"聞き取りを始める", stopText:"止める"}
 ];
 /* 音声認識はライブ字幕側だけが担当し、結果を情報テロップへ中継する（競合回避） */
 window.addEventListener("message", e => {
@@ -46,19 +54,23 @@ window.addEventListener("message", e => {
     frames[2].contentWindow.postMessage(d, location.origin);
   }
 });
-document.getElementById("startAll").addEventListener("click", () => {
+function clickAll(which) {
   const frames = document.querySelectorAll("iframe");
   let clicked = 0, blocked = 0;
   for (const t of targets) {
     try {
       const btn = frames[t.frame].contentDocument.querySelector(t.selector);
-      if (btn && btn.textContent.trim() === t.startText) { btn.click(); clicked++; }
+      const want = which === "start" ? t.startText : t.stopText;
+      if (btn && btn.textContent.trim() === want) { btn.click(); clicked++; }
     } catch (e) { blocked++; }
   }
   document.getElementById("note").textContent = blocked
-    ? "公開版では全部開始が使えるはず。今は各枠の開始ボタンを押してね。"
-    : clicked ? clicked + "個開始したよ。" : "すでに開始してるみたい。";
-});
+    ? "公開版では全部開始／全部止めるが使えるはず。今は各枠のボタンを押してね。"
+    : clicked ? clicked + "個" + (which === "start" ? "開始" : "止めた") + "よ。"
+    : which === "start" ? "すでに開始してるみたい。" : "すでに止まってるみたい。";
+}
+document.getElementById("startAll").addEventListener("click", () => clickAll("start"));
+document.getElementById("stopAll").addEventListener("click", () => clickAll("stop"));
 </script>
 </body>
 </html>
